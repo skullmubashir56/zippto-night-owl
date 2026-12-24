@@ -226,3 +226,5 @@ data/
 *.db
 *.zip
 .venv/
+
+dashboard/dashboard_orders.csv
