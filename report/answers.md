@@ -149,3 +149,30 @@ exp["night_orders"] = exp["customer_id"].map(night_counts).fillna(0)
 q12 = exp.groupby("experiment_group")["night_orders"].agg(users="count", night_orders="sum", per_user="mean")
 lift = 100 * (q12.loc["free_delivery", "per_user"] / q12.loc["control", "per_user"] - 1)   # +14.86
 ```
+
+---
+## Bonus 1: do night users order more during the day?
+```python
+cust = exp[["customer_id", "experiment_group"]].copy()
+cust["day_since"] = cust["customer_id"].map(since[~since["is_night"]].groupby("customer_id").size()).fillna(0)
+cust["night_since"] = cust["customer_id"].map(since[since["is_night"]].groupby("customer_id").size()).fillna(0)
+cust["pre"] = cust["customer_id"].map(d[~d["since_launch"]].groupby("customer_id").size()).fillna(0)
+cust["night_user"] = cust["night_since"] > 0
+cust["night_user_int"] = cust["night_user"].astype(int)
+
+import statsmodels.formula.api as smf
+model = smf.ols("day_since ~ night_user_int + pre", data=cust).fit()
+```
+Result: −0.033 extra day orders for night users (95% CI −0.088 to +0.022, p = 0.241). No difference we can detect.
+
+## Bonus 2: 4-week night demand forecast
+```python
+wk = since[since["is_night"]].copy()
+wk["week"] = ((wk["order_ts"].dt.normalize() - pd.Timestamp("2026-09-28")).dt.days // 7) + 1
+series = wk.groupby("week").size()
+slope, intercept = np.polyfit(series.index, series.values, 1)
+future = np.arange(9, 13)
+trend = (slope * future + intercept).round(0)
+flat = np.full(4, round(series.iloc[-3:].mean()))
+```
+Result: actual weeks 1–8 = 3946, 3766, 3791, 3560, 3538, 3637, 3567, 3538; flat 3,581 a week; trend 3,436 to 3,281.

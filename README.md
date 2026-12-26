@@ -16,6 +16,7 @@ Night orders lose money as they run today, and free delivery made that worse. A 
 - `report/`: answers, data quality log, charts (`bridge.png`, `novelty.png`), margin table by band and city, PDF of the report
 - `dashboard/`: small export files used by the dashboard (`experiment_weekly.csv`, `bridge.csv`)
 - `requirements.txt`: Python packages
+- 'report\forecast.png' : forecast chart
 
 ## How to rerun
 1. Download the dataset from the link in the brief and unzip it into `data/raw/` (not committed).
@@ -26,6 +27,7 @@ Night orders lose money as they run today, and free delivery made that worse. A 
 1. **Clean:** map 13 city spellings to 4; convert UTC (`legacy_pos`) timestamps to IST; remove 3,702 duplicate orders and 900 test orders; give each refund row its original order's time.
 2. **Margin:** net revenue = 22% × (GMV − discount) + delivery fee, minus rider cost by hour, ₹7 packaging and the ₹2,300 night store cost per store per night (including nights with no orders).
 3. **Experiment:** randomisation checks, night orders per assigned user, 95% confidence intervals, a weekly novelty check and margin per user.
+4. **Bonus:** whether night users also order more by day (no difference we can detect), and a 4-week night demand forecast (`report/forecast.png`).
 
 ## Key assumptions
 - Night = 00:00–03:59 IST. Since launch = on or after 28 Sep 2026.
